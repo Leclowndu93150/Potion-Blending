@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "potion_blending:block/potion_blending_stand"
+    }
+  }
+}
