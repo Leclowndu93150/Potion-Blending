@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/cauldron"
+    "layer0": "potion_blending:item/potion_blending_stand"
   }
 }

@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
@@ -64,5 +65,12 @@ public class FabricPlatformHelper implements IPlatformHelper {
     public <T extends net.minecraft.world.item.Item> Supplier<T> registerItem(String name, Supplier<T> item) {
         T registeredItem = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name), item.get());
         return () -> registeredItem;
+    }
+
+    @Override
+    public <T> Supplier<T> registerCreativeTab(ResourceKey<? extends Registry<T>> registry, String name, Supplier<T> tab) {
+        Registry<T> reg = (Registry<T>) BuiltInRegistries.REGISTRY.get(registry.location());
+        T registeredTab = Registry.register(reg, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, name), tab.get());
+        return () -> registeredTab;
     }
 }

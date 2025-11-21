@@ -2,10 +2,14 @@ package com.leclowndu93150.potion_blending.platform;
 
 import com.leclowndu93150.potion_blending.Constants;
 import com.leclowndu93150.potion_blending.platform.services.IPlatformHelper;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,6 +25,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     public static final DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, Constants.MOD_ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Constants.MOD_ID);
     public static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(BuiltInRegistries.MENU, Constants.MOD_ID);
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Constants.MOD_ID);
 
     @Override
     public String getPlatformName() {
@@ -65,5 +70,13 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
     @Override
     public <T extends Item> Supplier<T> registerItem(String name, Supplier<T> item) {
         return ITEMS.register(name, item);
+    }
+
+    @Override
+    public <T> Supplier<T> registerCreativeTab(ResourceKey<? extends Registry<T>> registry, String name, Supplier<T> tab) {
+        if (registry == Registries.CREATIVE_MODE_TAB) {
+            return (Supplier<T>) CREATIVE_TABS.register(name, (Supplier<CreativeModeTab>) tab);
+        }
+        throw new IllegalArgumentException("Unsupported registry: " + registry);
     }
 }

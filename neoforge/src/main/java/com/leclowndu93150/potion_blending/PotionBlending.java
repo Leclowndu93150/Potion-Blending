@@ -12,6 +12,7 @@ public class PotionBlending {
         NeoForgePlatformHelper.ITEMS.register(eventBus);
         NeoForgePlatformHelper.BLOCK_ENTITIES.register(eventBus);
         NeoForgePlatformHelper.MENU_TYPES.register(eventBus);
+        NeoForgePlatformHelper.CREATIVE_TABS.register(eventBus);
         
         CommonClass.init();
     }

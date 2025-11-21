@@ -149,6 +149,10 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
             return false;
         }
 
+        if (!areSamePotionType(input1, input2, input3)) {
+            return false;
+        }
+
         if (!output.isEmpty() && output.getCount() >= output.getMaxStackSize()) {
             return false;
         }
@@ -184,6 +188,15 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
         ItemStack input1 = this.items.get(SLOT_INPUT_1);
         ItemStack input2 = this.items.get(SLOT_INPUT_2);
         ItemStack input3 = this.items.get(SLOT_INPUT_3);
+
+        ItemStack potionType = null;
+        if (isPotion(input1)) potionType = input1;
+        else if (isPotion(input2)) potionType = input2;
+        else if (isPotion(input3)) potionType = input3;
+
+        if (potionType == null) {
+            return ItemStack.EMPTY;
+        }
 
         Map<Holder<MobEffect>, MobEffectInstance> effectMap = new HashMap<>();
         int totalRed = 0;
@@ -240,7 +253,7 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
             blendedColor == -1 ? Optional.empty() : Optional.of(blendedColor), 
             allEffects
         );
-        ItemStack result = new ItemStack(Items.POTION);
+        ItemStack result = new ItemStack(potionType.getItem());
         result.set(DataComponents.POTION_CONTENTS, blendedContents);
         result.set(DataComponents.CUSTOM_NAME, Component.translatable("item.potion_blending.blended_potion"));
         return result;
@@ -269,6 +282,22 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
 
     private boolean isPotion(ItemStack stack) {
         return stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
+    }
+
+    private boolean areSamePotionType(ItemStack stack1, ItemStack stack2, ItemStack stack3) {
+        ItemStack firstPotion = null;
+        
+        if (isPotion(stack1)) firstPotion = stack1;
+        else if (isPotion(stack2)) firstPotion = stack2;
+        else if (isPotion(stack3)) firstPotion = stack3;
+        
+        if (firstPotion == null) return false;
+        
+        if (isPotion(stack1) && !stack1.is(firstPotion.getItem())) return false;
+        if (isPotion(stack2) && !stack2.is(firstPotion.getItem())) return false;
+        if (isPotion(stack3) && !stack3.is(firstPotion.getItem())) return false;
+        
+        return true;
     }
 
     public void dropContents(Level level, BlockPos pos) {
