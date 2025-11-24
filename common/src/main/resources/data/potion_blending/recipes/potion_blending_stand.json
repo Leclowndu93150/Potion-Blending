@@ -15,7 +15,7 @@
     }
   },
   "result": {
-    "id": "potion_blending:potion_blending_stand",
+    "item": "potion_blending:potion_blending_stand",
     "count": 1
   }
 }

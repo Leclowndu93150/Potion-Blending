@@ -3,14 +3,10 @@ package com.leclowndu93150.potion_blending.block.entity;
 import com.leclowndu93150.potion_blending.block.ModBlockEntities;
 import com.leclowndu93150.potion_blending.menu.PotionBlendingStandMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.MenuProvider;
@@ -22,7 +18,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,7 +28,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 public class PotionBlendingStandBlockEntity extends BlockEntity implements Container, MenuProvider {
     private static final int SLOT_INPUT_1 = 0;
@@ -77,18 +72,18 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        ContainerHelper.saveAllItems(tag, this.items, registries);
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        ContainerHelper.saveAllItems(tag, this.items);
         tag.putInt("BrewTime", this.brewTime);
         tag.putInt("Fuel", this.fuel);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
+    public void load(CompoundTag tag) {
+        super.load(tag);
         this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        ContainerHelper.loadAllItems(tag, this.items, registries);
+        ContainerHelper.loadAllItems(tag, this.items);
         this.brewTime = tag.getInt("BrewTime");
         this.fuel = tag.getInt("Fuel");
         if (this.level != null && this.level.isClientSide) {
@@ -166,7 +161,7 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
             return true;
         }
 
-        return ItemStack.isSameItemSameComponents(output, result);
+        return ItemStack.isSameItemSameTags(output, result);
     }
 
     private void brew() {
@@ -175,7 +170,7 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
 
         if (output.isEmpty()) {
             this.items.set(SLOT_OUTPUT, result);
-        } else if (ItemStack.isSameItemSameComponents(output, result)) {
+        } else if (ItemStack.isSameItemSameTags(output, result)) {
             output.grow(1);
         }
 
@@ -198,44 +193,38 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
             return ItemStack.EMPTY;
         }
 
-        Map<Holder<MobEffect>, MobEffectInstance> effectMap = new HashMap<>();
+        Map<MobEffect, MobEffectInstance> effectMap = new HashMap<>();
         int totalRed = 0;
         int totalGreen = 0;
         int totalBlue = 0;
         int colorCount = 0;
         
         if (isPotion(input1)) {
-            PotionContents contents = input1.get(DataComponents.POTION_CONTENTS);
-            if (contents != null) {
-                contents.getAllEffects().forEach(effect -> mergeEffect(effectMap, effect));
-                int color = contents.getColor();
-                totalRed += (color >> 16) & 0xFF;
-                totalGreen += (color >> 8) & 0xFF;
-                totalBlue += color & 0xFF;
-                colorCount++;
-            }
+            List<MobEffectInstance> effects = PotionUtils.getMobEffects(input1);
+            effects.forEach(effect -> mergeEffect(effectMap, effect));
+            int color = PotionUtils.getColor(input1);
+            totalRed += (color >> 16) & 0xFF;
+            totalGreen += (color >> 8) & 0xFF;
+            totalBlue += color & 0xFF;
+            colorCount++;
         }
         if (isPotion(input2)) {
-            PotionContents contents = input2.get(DataComponents.POTION_CONTENTS);
-            if (contents != null) {
-                contents.getAllEffects().forEach(effect -> mergeEffect(effectMap, effect));
-                int color = contents.getColor();
-                totalRed += (color >> 16) & 0xFF;
-                totalGreen += (color >> 8) & 0xFF;
-                totalBlue += color & 0xFF;
-                colorCount++;
-            }
+            List<MobEffectInstance> effects = PotionUtils.getMobEffects(input2);
+            effects.forEach(effect -> mergeEffect(effectMap, effect));
+            int color = PotionUtils.getColor(input2);
+            totalRed += (color >> 16) & 0xFF;
+            totalGreen += (color >> 8) & 0xFF;
+            totalBlue += color & 0xFF;
+            colorCount++;
         }
         if (isPotion(input3)) {
-            PotionContents contents = input3.get(DataComponents.POTION_CONTENTS);
-            if (contents != null) {
-                contents.getAllEffects().forEach(effect -> mergeEffect(effectMap, effect));
-                int color = contents.getColor();
-                totalRed += (color >> 16) & 0xFF;
-                totalGreen += (color >> 8) & 0xFF;
-                totalBlue += color & 0xFF;
-                colorCount++;
-            }
+            List<MobEffectInstance> effects = PotionUtils.getMobEffects(input3);
+            effects.forEach(effect -> mergeEffect(effectMap, effect));
+            int color = PotionUtils.getColor(input3);
+            totalRed += (color >> 16) & 0xFF;
+            totalGreen += (color >> 8) & 0xFF;
+            totalBlue += color & 0xFF;
+            colorCount++;
         }
 
         int blendedColor = -1;
@@ -248,19 +237,17 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
 
         List<MobEffectInstance> allEffects = new ArrayList<>(effectMap.values());
         
-        PotionContents blendedContents = new PotionContents(
-            Optional.empty(), 
-            blendedColor == -1 ? Optional.empty() : Optional.of(blendedColor), 
-            allEffects
-        );
         ItemStack result = new ItemStack(potionType.getItem());
-        result.set(DataComponents.POTION_CONTENTS, blendedContents);
-        result.set(DataComponents.CUSTOM_NAME, Component.translatable("item.potion_blending.blended_potion"));
+        PotionUtils.setCustomEffects(result, allEffects);
+        if (blendedColor != -1) {
+            result.getOrCreateTag().putInt("CustomPotionColor", blendedColor);
+        }
+        result.setHoverName(Component.translatable("item.potion_blending.blended_potion"));
         return result;
     }
 
-    private void mergeEffect(Map<Holder<MobEffect>, MobEffectInstance> effectMap, MobEffectInstance newEffect) {
-        Holder<MobEffect> effectType = newEffect.getEffect();
+    private void mergeEffect(Map<MobEffect, MobEffectInstance> effectMap, MobEffectInstance newEffect) {
+        MobEffect effectType = newEffect.getEffect();
         
         if (effectMap.containsKey(effectType)) {
             MobEffectInstance existing = effectMap.get(effectType);
@@ -397,14 +384,11 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
         for (int i = 0; i < 3; i++) {
             ItemStack stack = this.items.get(i);
             if (isPotion(stack)) {
-                PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-                if (contents != null) {
-                    int color = contents.getColor();
-                    totalRed += (color >> 16) & 0xFF;
-                    totalGreen += (color >> 8) & 0xFF;
-                    totalBlue += color & 0xFF;
-                    colorCount++;
-                }
+                int color = PotionUtils.getColor(stack);
+                totalRed += (color >> 16) & 0xFF;
+                totalGreen += (color >> 8) & 0xFF;
+                totalBlue += color & 0xFF;
+                colorCount++;
             }
         }
 
@@ -419,9 +403,9 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+    public CompoundTag getUpdateTag() {
         CompoundTag tag = new CompoundTag();
-        saveAdditional(tag, registries);
+        saveAdditional(tag);
         return tag;
     }
 

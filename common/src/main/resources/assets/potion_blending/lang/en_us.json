@@ -1,6 +1,6 @@
 {
   "block.potion_blending.potion_blending_stand": "Potion Blending Crucible",
-  "container.potion_blending.potion_blending_stand": "Potion Blending Crucible",
+  "container.potion_blending.potion_blending_stand": "Potion         Crucible",
   "item.potion_blending.blended_potion": "Blended Potion",
   "itemGroup.potion_blending": "Potion Blending"
 }

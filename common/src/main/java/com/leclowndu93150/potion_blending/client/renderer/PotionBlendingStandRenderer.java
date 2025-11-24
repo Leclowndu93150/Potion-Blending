@@ -11,22 +11,21 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import org.joml.Matrix4f;
 
 public class PotionBlendingStandRenderer implements BlockEntityRenderer<PotionBlendingStandBlockEntity> {
     
-    private static final ResourceLocation GEM_0 = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "block/crucible_potion_0");
-    private static final ResourceLocation GEM_1 = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "block/crucible_potion_1");
-    private static final ResourceLocation GEM_2 = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "block/crucible_potion_2");
-    private static final ResourceLocation GEM_OUTPUT = ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "block/crucible_potion_output");
+    private static final ResourceLocation GEM_0 = new ResourceLocation(Constants.MOD_ID, "block/crucible_potion_0");
+    private static final ResourceLocation GEM_1 = new ResourceLocation(Constants.MOD_ID, "block/crucible_potion_1");
+    private static final ResourceLocation GEM_2 = new ResourceLocation(Constants.MOD_ID, "block/crucible_potion_2");
+    private static final ResourceLocation GEM_OUTPUT = new ResourceLocation(Constants.MOD_ID, "block/crucible_potion_output");
     
     public PotionBlendingStandRenderer(BlockEntityRendererProvider.Context context) {
     }
@@ -62,10 +61,7 @@ public class PotionBlendingStandRenderer implements BlockEntityRenderer<PotionBl
         ItemStack stack = blockEntity.getItem(slot);
         if (!isPotion(stack)) return;
         
-        PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
-        if (contents == null) return;
-        
-        int color = contents.getColor();
+        int color = PotionUtils.getColor(stack);
         float r = ((color >> 16) & 0xFF) / 255f;
         float g = ((color >> 8) & 0xFF) / 255f;
         float b = (color & 0xFF) / 255f;
@@ -88,10 +84,10 @@ public class PotionBlendingStandRenderer implements BlockEntityRenderer<PotionBl
         float minV = sprite.getV0();
         float maxV = sprite.getV1();
         
-        consumer.addVertex(matrix, 0, 1, 0 - offset).setColor(r, g, b, 1f).setUv(minU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, -1);
-        consumer.addVertex(matrix, 1, 1, 0 - offset).setColor(r, g, b, 1f).setUv(maxU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, -1);
-        consumer.addVertex(matrix, 1, 0, 0 - offset).setColor(r, g, b, 1f).setUv(maxU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, -1);
-        consumer.addVertex(matrix, 0, 0, 0 - offset).setColor(r, g, b, 1f).setUv(minU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, -1);
+        consumer.vertex(matrix, 0, 0, 0 - offset).color(r, g, b, 1f).uv(minU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, -1).endVertex();
+        consumer.vertex(matrix, 0, 1, 0 - offset).color(r, g, b, 1f).uv(minU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, -1).endVertex();
+        consumer.vertex(matrix, 1, 1, 0 - offset).color(r, g, b, 1f).uv(maxU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, -1).endVertex();
+        consumer.vertex(matrix, 1, 0, 0 - offset).color(r, g, b, 1f).uv(maxU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, -1).endVertex();
     }
     
     private void renderFaceSouth(VertexConsumer consumer, Matrix4f matrix, TextureAtlasSprite sprite, float offset, float r, float g, float b, int packedLight, int packedOverlay) {
@@ -100,10 +96,10 @@ public class PotionBlendingStandRenderer implements BlockEntityRenderer<PotionBl
         float minV = sprite.getV0();
         float maxV = sprite.getV1();
         
-        consumer.addVertex(matrix, 1, 0, 1 + offset).setColor(r, g, b, 1f).setUv(minU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
-        consumer.addVertex(matrix, 1, 1, 1 + offset).setColor(r, g, b, 1f).setUv(minU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
-        consumer.addVertex(matrix, 0, 1, 1 + offset).setColor(r, g, b, 1f).setUv(maxU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
-        consumer.addVertex(matrix, 0, 0, 1 + offset).setColor(r, g, b, 1f).setUv(maxU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(0, 0, 1);
+        consumer.vertex(matrix, 1, 0, 1 + offset).color(r, g, b, 1f).uv(minU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
+        consumer.vertex(matrix, 1, 1, 1 + offset).color(r, g, b, 1f).uv(minU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
+        consumer.vertex(matrix, 0, 1, 1 + offset).color(r, g, b, 1f).uv(maxU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
+        consumer.vertex(matrix, 0, 0, 1 + offset).color(r, g, b, 1f).uv(maxU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(0, 0, 1).endVertex();
     }
     
     private void renderFaceEast(VertexConsumer consumer, Matrix4f matrix, TextureAtlasSprite sprite, float offset, float r, float g, float b, int packedLight, int packedOverlay) {
@@ -112,10 +108,10 @@ public class PotionBlendingStandRenderer implements BlockEntityRenderer<PotionBl
         float minV = sprite.getV0();
         float maxV = sprite.getV1();
         
-        consumer.addVertex(matrix, 1 + offset, 0, 0).setColor(r, g, b, 1f).setUv(maxU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(1, 0, 0);
-        consumer.addVertex(matrix, 1 + offset, 1, 0).setColor(r, g, b, 1f).setUv(maxU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(1, 0, 0);
-        consumer.addVertex(matrix, 1 + offset, 1, 1).setColor(r, g, b, 1f).setUv(minU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(1, 0, 0);
-        consumer.addVertex(matrix, 1 + offset, 0, 1).setColor(r, g, b, 1f).setUv(minU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(1, 0, 0);
+        consumer.vertex(matrix, 1 + offset, 0, 0).color(r, g, b, 1f).uv(maxU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(1, 0, 0).endVertex();
+        consumer.vertex(matrix, 1 + offset, 1, 0).color(r, g, b, 1f).uv(maxU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(1, 0, 0).endVertex();
+        consumer.vertex(matrix, 1 + offset, 1, 1).color(r, g, b, 1f).uv(minU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(1, 0, 0).endVertex();
+        consumer.vertex(matrix, 1 + offset, 0, 1).color(r, g, b, 1f).uv(minU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(1, 0, 0).endVertex();
     }
     
     private void renderFaceWest(VertexConsumer consumer, Matrix4f matrix, TextureAtlasSprite sprite, float offset, float r, float g, float b, int packedLight, int packedOverlay) {
@@ -124,10 +120,10 @@ public class PotionBlendingStandRenderer implements BlockEntityRenderer<PotionBl
         float minV = sprite.getV0();
         float maxV = sprite.getV1();
         
-        consumer.addVertex(matrix, 0 - offset, 0, 0).setColor(r, g, b, 1f).setUv(minU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(-1, 0, 0);
-        consumer.addVertex(matrix, 0 - offset, 0, 1).setColor(r, g, b, 1f).setUv(maxU, maxV).setOverlay(packedOverlay).setLight(packedLight).setNormal(-1, 0, 0);
-        consumer.addVertex(matrix, 0 - offset, 1, 1).setColor(r, g, b, 1f).setUv(maxU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(-1, 0, 0);
-        consumer.addVertex(matrix, 0 - offset, 1, 0).setColor(r, g, b, 1f).setUv(minU, minV).setOverlay(packedOverlay).setLight(packedLight).setNormal(-1, 0, 0);
+        consumer.vertex(matrix, 0 - offset, 0, 0).color(r, g, b, 1f).uv(minU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(-1, 0, 0).endVertex();
+        consumer.vertex(matrix, 0 - offset, 0, 1).color(r, g, b, 1f).uv(maxU, maxV).overlayCoords(packedOverlay).uv2(packedLight).normal(-1, 0, 0).endVertex();
+        consumer.vertex(matrix, 0 - offset, 1, 1).color(r, g, b, 1f).uv(maxU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(-1, 0, 0).endVertex();
+        consumer.vertex(matrix, 0 - offset, 1, 0).color(r, g, b, 1f).uv(minU, minV).overlayCoords(packedOverlay).uv2(packedLight).normal(-1, 0, 0).endVertex();
     }
     
     private boolean isPotion(ItemStack stack) {
