@@ -23,13 +23,31 @@ public class PotionBlendingStandScreen extends AbstractContainerScreen<PotionBle
     @Override
     protected void init() {
         super.init();
-        this.titleLabelX = (this.imageWidth - this.font.width(this.title)) / 2;
     }
 
     @Override
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         this.renderTooltip(guiGraphics, mouseX, mouseY);
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        String leftPart = "Potion";
+        String rightPart = "Combiner";
+        
+        int slotX = 79;
+        int slotWidth = 16;
+        int spacing = 4;
+        
+        int leftWidth = this.font.width(leftPart);
+        int rightX = slotX + slotWidth + spacing;
+        int leftX = slotX - spacing - leftWidth;
+        
+        guiGraphics.drawString(this.font, leftPart, leftX, this.titleLabelY, 4210752, false);
+        guiGraphics.drawString(this.font, rightPart, rightX, this.titleLabelY, 4210752, false);
+        
+        guiGraphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, 4210752, false);
     }
 
     @Override
