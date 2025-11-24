@@ -84,7 +84,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public <T> Supplier<T> registerCreativeTab(ResourceKey<? extends Registry<T>> registry, String name, Supplier<T> tab) {
-        if (registry == Registries.CREATIVE_MODE_TAB) {
+        if (registry.location().equals(Registries.CREATIVE_MODE_TAB.location())) {
             RegistryObject<CreativeModeTab> obj = CREATIVE_TABS.register(name, (Supplier<CreativeModeTab>) tab);
             return (Supplier<T>) (Supplier<?>) obj::get;
         }

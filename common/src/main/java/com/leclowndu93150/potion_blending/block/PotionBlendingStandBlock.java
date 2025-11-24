@@ -20,7 +20,6 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import org.jetbrains.annotations.Nullable;
 
 public class PotionBlendingStandBlock extends BaseEntityBlock {
     private static final VoxelShape INSIDE = Block.box(2.0, 4.0, 2.0, 14.0, 16.0, 14.0);
@@ -39,7 +38,6 @@ public class PotionBlendingStandBlock extends BaseEntityBlock {
         return RenderShape.MODEL;
     }
 
-    @Nullable
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PotionBlendingStandBlockEntity(pos, state);
@@ -63,7 +61,6 @@ public class PotionBlendingStandBlock extends BaseEntityBlock {
         return SHAPE;
     }
 
-    @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> blockEntityType) {
         return level.isClientSide ? null : createTickerHelper(blockEntityType, ModBlockEntities.POTION_BLENDING_STAND.get(), PotionBlendingStandBlockEntity::serverTick);

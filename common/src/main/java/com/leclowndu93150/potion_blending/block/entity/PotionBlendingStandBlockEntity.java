@@ -22,8 +22,6 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -355,7 +353,6 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
         return Component.translatable("container.potion_blending.potion_blending_stand");
     }
 
-    @Nullable
     @Override
     public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
         return new PotionBlendingStandMenu(containerId, playerInventory, this, this.dataAccess);
