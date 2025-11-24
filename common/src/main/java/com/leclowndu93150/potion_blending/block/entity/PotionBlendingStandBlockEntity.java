@@ -281,7 +281,7 @@ public class PotionBlendingStandBlockEntity extends BlockEntity implements Conta
     }
 
     private boolean isPotion(ItemStack stack) {
-        return stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION);
+        return stack.has(DataComponents.POTION_CONTENTS);
     }
 
     private boolean areSamePotionType(ItemStack stack1, ItemStack stack2, ItemStack stack3) {
