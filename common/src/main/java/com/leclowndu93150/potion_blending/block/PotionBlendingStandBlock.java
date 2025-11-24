@@ -3,6 +3,7 @@ package com.leclowndu93150.potion_blending.block;
 import com.leclowndu93150.potion_blending.block.entity.PotionBlendingStandBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -16,12 +17,18 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.Collections;
+import java.util.List;
 
 public class PotionBlendingStandBlock extends BaseEntityBlock {
     public static final MapCodec<PotionBlendingStandBlock> CODEC = simpleCodec(PotionBlendingStandBlock::new);
@@ -85,5 +92,10 @@ public class PotionBlendingStandBlock extends BaseEntityBlock {
             }
             super.onRemove(state, level, pos, newState, movedByPiston);
         }
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return Collections.singletonList(new ItemStack(this));
     }
 }

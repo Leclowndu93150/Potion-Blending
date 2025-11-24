@@ -18,6 +18,7 @@ import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLLoader;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
+import java.util.Set;
 import java.util.function.Supplier;
 
 public class NeoForgePlatformHelper implements IPlatformHelper {
@@ -54,7 +55,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BlockEntityFactory<T> factory, Block... blocks) {
-        return BlockEntityType.Builder.of(factory::create, blocks).build(null);
+        return new BlockEntityType<>(factory::create, Set.of(blocks), null);
     }
 
     @Override
@@ -74,7 +75,7 @@ public class NeoForgePlatformHelper implements IPlatformHelper {
 
     @Override
     public <T> Supplier<T> registerCreativeTab(ResourceKey<? extends Registry<T>> registry, String name, Supplier<T> tab) {
-        if (registry == Registries.CREATIVE_MODE_TAB) {
+        if (registry.equals(Registries.CREATIVE_MODE_TAB)) {
             return (Supplier<T>) CREATIVE_TABS.register(name, (Supplier<CreativeModeTab>) tab);
         }
         throw new IllegalArgumentException("Unsupported registry: " + registry);

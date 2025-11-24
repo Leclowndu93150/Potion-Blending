@@ -12,7 +12,8 @@ public class ModBlocks {
             () -> new PotionBlendingStandBlock(BlockBehaviour.Properties.of()
                     .strength(0.5F)
                     .lightLevel(state -> 1)
-                    .noOcclusion())
+                    .noOcclusion()
+                    .requiresCorrectToolForDrops())
     );
 
     public static void init() {
