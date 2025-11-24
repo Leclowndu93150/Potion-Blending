@@ -5,7 +5,7 @@ plugins {
 
 base {
     def loaderName = project.name.capitalize()
-    archivesName = "${mod_id}-${minecraft_version}-${loaderName}-${version}"
+    archivesName = "${mod_id}-${minecraft_version}-${loaderName}"
 }
 
 java {
